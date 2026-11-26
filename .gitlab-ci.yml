@@ -1,3 +1,10 @@
+include:
+  - project: devsecops/gitlab-ci-common
+    ref: master
+    file: /template/artifactory_token_service.yml
+
+before_script: []
+
 variables:
   GRADLE_BUILD_LAUNCHER_TAG: "2.6.2"
   KUBERNETES_MEMORY_LIMIT: "8Gi"
@@ -24,6 +31,12 @@ stages: [test, build, sync, publish]
     name: ${TAK_REGISTRY_HOST}/devsecops/gradle-build-launcher:17-${GRADLE_BUILD_LAUNCHER_TAG}
     entrypoint: [""]
 
+.artifactory_credentials:
+  extends: .artifactory_service_create_token_no_depends_bash
+  before_script:
+    - !reference [.artifactory_service_create_token_no_depends_bash, before_script]
+    - export ARTIFACTORY_USER="$GITLAB_USER_EMAIL" ARTIFACTORY_PASSWORD="$CI_JOB_ARTIFACTORY_TOKEN"
+
 release_publisher_tests:
   extends: .verify
   stage: test
@@ -39,7 +52,7 @@ release_checklist_tests:
     - node --test ci/release-testing/create_release_test_issue.test.cjs
 
 unit_tests:
-  extends: [.gradle_image, .verify]
+  extends: [.gradle_image, .artifactory_credentials, .verify]
   stage: test
   interruptible: true
   script:

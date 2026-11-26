@@ -11,8 +11,8 @@ android {
         applicationId = "com.weartak.plugin.handler"
         minSdk = 30
         targetSdk = 34
-        val baseVersionCode = 584
-        val baseVersionName = "5.8.4"
+        val baseVersionCode = 590
+        val baseVersionName = "5.9.0"
         val pipeline = System.getenv("CI_PIPELINE_IID")?.let {
             it.toIntOrNull()?.takeIf { id -> id in 1..9999 }
                 ?: throw GradleException("CI_PIPELINE_IID must be in 1..9999")
@@ -47,6 +47,17 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        unitTests.all { test ->
+            val takUser = System.getenv("ARTIFACTORY_USER")?.takeIf(String::isNotBlank)
+            val takPassword = System.getenv("ARTIFACTORY_PASSWORD")?.takeIf(String::isNotBlank)
+            if (takUser != null && takPassword != null) {
+                // Robolectric fetches Android runtime jars outside Gradle's repositories.
+                test.systemProperty("robolectric.dependency.repo.id", "takArtifactory")
+                test.systemProperty("robolectric.dependency.repo.url", "https://artifacts.tak.gov/artifactory/maven-release")
+                test.systemProperty("robolectric.dependency.repo.username", takUser)
+                test.systemProperty("robolectric.dependency.repo.password", takPassword)
+            }
+        }
     }
 }
 
