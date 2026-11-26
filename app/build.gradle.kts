@@ -47,6 +47,17 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        unitTests.all { test ->
+            val takUser = System.getenv("ARTIFACTORY_USER")?.takeIf(String::isNotBlank)
+            val takPassword = System.getenv("ARTIFACTORY_PASSWORD")?.takeIf(String::isNotBlank)
+            if (takUser != null && takPassword != null) {
+                // Robolectric fetches Android runtime jars outside Gradle's repositories.
+                test.systemProperty("robolectric.dependency.repo.id", "takArtifactory")
+                test.systemProperty("robolectric.dependency.repo.url", "https://artifacts.tak.gov/artifactory/maven-release")
+                test.systemProperty("robolectric.dependency.repo.username", takUser)
+                test.systemProperty("robolectric.dependency.repo.password", takPassword)
+            }
+        }
     }
 }
 
