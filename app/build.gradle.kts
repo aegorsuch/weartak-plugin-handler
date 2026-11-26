@@ -11,8 +11,8 @@ android {
         applicationId = "com.weartak.plugin.handler"
         minSdk = 30
         targetSdk = 34
-        val baseVersionCode = 584
-        val baseVersionName = "5.8.4"
+        val baseVersionCode = 590
+        val baseVersionName = "5.9.0"
         val pipeline = System.getenv("CI_PIPELINE_IID")?.let {
             it.toIntOrNull()?.takeIf { id -> id in 1..9999 }
                 ?: throw GradleException("CI_PIPELINE_IID must be in 1..9999")

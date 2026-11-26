@@ -5,7 +5,7 @@
 WearTAK Handler is a standalone Wear OS plugin app that estimates animal breathing rate and
 movement intensity from accelerometer data while a watch is held or secured against a dog or
 horse. Its launcher app works without ATAK Companion. Measurement and movement alerts stay in
-this plugin; the WearTAK host only discovers its plugin service. App version is 5.8.4 to match
+this plugin; the WearTAK host only discovers its plugin service. App version is 5.9.0 to match
 the current WearTAK release.
 
 ## Status
@@ -44,9 +44,9 @@ are built from the pinned SDK source revision documented in
 [`third_party/weartak-plugin-sdk/NOTICE.md`](third_party/weartak-plugin-sdk/NOTICE.md).
 GitHub Actions runs unit tests and a debug build. TAK.gov alone signs releases with the
 WearTAK production key. A protected `main` push produces a verified
-`WearTAK-Plugin-Handler-5.8.4-p<N>.apk` (`N` is the project pipeline IID), fast-forwards
+`WearTAK-Plugin-Handler-5.9.0-p<N>.apk` (`N` is the project pipeline IID), fast-forwards
 GitHub `main`, and updates the rolling GitHub release when publication is enabled. A protected
-version tag such as `v5.8.4` must match the app base version and point to a commit already in
+version tag such as `v5.9.0` must match the app base version and point to a commit already in
 public `main` before it is mirrored. Tag pipelines retain a signed artifact on TAK.gov but
 do not replace the rolling GitHub release. Only reviewed public content belongs on `main`.
 
