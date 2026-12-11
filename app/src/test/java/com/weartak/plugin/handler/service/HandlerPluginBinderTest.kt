@@ -36,9 +36,9 @@ class HandlerPluginBinderTest {
         val packageManager = context.packageManager
         val appLabel = packageManager.getApplicationLabel(context.applicationInfo).toString()
         val activity = packageManager.getActivityInfo(ComponentName(context, MainActivity::class.java), 0)
-        assertEquals("WearTAK Plugin Handler$suffix", appLabel)
-        assertEquals(appLabel, activity.loadLabel(packageManager).toString())
-        assertEquals("Handler$suffix", binder.getPluginInfo().displayName)
+        assertEquals("Handler$suffix", appLabel)
+        assertEquals("WearTAK Plugin Handler$suffix", activity.loadLabel(packageManager).toString())
+        assertEquals(appLabel, binder.getPluginInfo().displayName)
         assertEquals("Handler$suffix", binder.getSettingsSchema().title)
     }
 
