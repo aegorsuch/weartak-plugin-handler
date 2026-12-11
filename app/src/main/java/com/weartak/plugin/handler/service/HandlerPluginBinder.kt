@@ -1,9 +1,11 @@
 package com.weartak.plugin.handler.service
 
+import android.content.Context
 import android.os.Bundle
 import android.os.RemoteException
 import android.util.Log
 import com.weartak.plugin.handler.BuildConfig
+import com.weartak.plugin.handler.R
 import com.weartak.plugin.handler.monitor.HandlerRuntime
 import com.weartak.plugin.sdk.WearTakPluginContract
 import com.weartak.plugin.sdk.aidl.IWearTakHostCallback
@@ -27,12 +29,13 @@ import com.weartak.plugin.sdk.v3.aidl.IWearTakPluginHostControlV3
 
 class HandlerPluginBinder(
     private val lifecycle: PluginLifecycleMachine,
+    private val context: Context,
 ) : IWearTakPlugin.Stub() {
     private var hostCallback: IWearTakHostCallback? = null
 
     override fun getPluginInfo() = PluginInfoParcel(
         pluginId = BuildConfig.APPLICATION_ID,
-        displayName = DISPLAY_NAME,
+        displayName = context.getString(R.string.plugin_name),
         versionName = BuildConfig.VERSION_NAME,
         packageName = BuildConfig.APPLICATION_ID,
         description = "Standalone animal breathing and movement estimator",
@@ -48,7 +51,7 @@ class HandlerPluginBinder(
         val message = when {
             monitoring.monitoring -> "Harness monitoring active"
             state == PluginLifecycleState.SHUTDOWN -> "Plugin shut down"
-            else -> "Open WearTAK Handler on the watch to start monitoring"
+            else -> "Open ${context.getString(R.string.app_name)} on the watch to start monitoring"
         }
         val extras = Bundle().apply {
             putBoolean("monitoring", monitoring.monitoring)
@@ -108,7 +111,7 @@ class HandlerPluginBinder(
         if (hostCallback === callback) hostCallback = null
     }
 
-    override fun getSettingsSchema() = SettingsSchemaParcel(title = DISPLAY_NAME)
+    override fun getSettingsSchema() = SettingsSchemaParcel(title = context.getString(R.string.plugin_name))
 
     override fun getSettingsValues() = Bundle()
 
@@ -173,7 +176,6 @@ class HandlerPluginBinder(
     }
 
     private companion object {
-        const val DISPLAY_NAME = "WearTAK Handler"
         const val TAG = "WearTAKHandler"
     }
 }
