@@ -1,6 +1,9 @@
 package com.weartak.plugin.handler.service
 
+import android.content.ComponentName
 import android.os.SystemClock
+import com.weartak.plugin.handler.BuildConfig
+import com.weartak.plugin.handler.MainActivity
 import com.weartak.plugin.handler.monitor.HandlerRuntime
 import com.weartak.plugin.handler.monitor.HarnessMotionStream
 import com.weartak.plugin.sdk.lifecycle.PluginLifecycleEvent
@@ -12,6 +15,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowSystemClock
 import java.time.Duration
@@ -20,10 +24,23 @@ import java.time.Duration
 @Config(sdk = [34])
 class HandlerPluginBinderTest {
     private val lifecycle = PluginLifecycleMachine()
-    private val binder = HandlerPluginBinder(lifecycle)
+    private val context = RuntimeEnvironment.getApplication()
+    private val binder = HandlerPluginBinder(lifecycle, context)
 
     @After
     fun clearRuntime() = HandlerRuntime.stop()
+
+    @Test
+    fun exposesDistinctLauncherAndPluginNames() {
+        val suffix = if (BuildConfig.DEBUG) " Dev" else ""
+        val packageManager = context.packageManager
+        val appLabel = packageManager.getApplicationLabel(context.applicationInfo).toString()
+        val activity = packageManager.getActivityInfo(ComponentName(context, MainActivity::class.java), 0)
+        assertEquals("WearTAK Plugin Handler$suffix", appLabel)
+        assertEquals(appLabel, activity.loadLabel(packageManager).toString())
+        assertEquals("Handler$suffix", binder.getPluginInfo().displayName)
+        assertEquals("Handler$suffix", binder.getSettingsSchema().title)
+    }
 
     @Test
     fun publishesOnlyFreshEnabledScore_thenDropsItWhenStopped() {

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">WearTAK Handler</string>
+    <string name="app_name">WearTAK Plugin Handler</string>
+    <string name="plugin_name">Handler</string>
     <string name="harness_exertion">Motion-derived exertion</string>
     <string name="harness_score">%1$d / 100</string>
     <string name="harness_no_score">-- / 100</string>
