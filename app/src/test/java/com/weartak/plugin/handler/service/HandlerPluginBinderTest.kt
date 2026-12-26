@@ -1,6 +1,7 @@
 package com.weartak.plugin.handler.service
 
 import android.content.ComponentName
+import android.content.pm.PackageManager
 import android.os.SystemClock
 import com.weartak.plugin.handler.BuildConfig
 import com.weartak.plugin.handler.MainActivity
@@ -40,6 +41,36 @@ class HandlerPluginBinderTest {
         assertEquals("WearTAK Plugin Handler$suffix", activity.loadLabel(packageManager).toString())
         assertEquals(appLabel, binder.getPluginInfo().displayName)
         assertEquals("Handler$suffix", binder.getSettingsSchema().title)
+    }
+
+    @Test
+    fun exposesVariantIdentityAndBindPermission() {
+        val expectedPackage = if (BuildConfig.DEBUG) {
+            "com.weartak.plugin.handler.dev"
+        } else {
+            "com.weartak.plugin.handler"
+        }
+        val expectedPermission = if (BuildConfig.DEBUG) {
+            "com.weartak.wearos.dev.permission.BIND_PLUGIN"
+        } else {
+            "com.weartak.plugin.permission.BIND_PLUGIN"
+        }
+        val service = context.packageManager.getServiceInfo(
+            ComponentName(context, HandlerPluginService::class.java), 0,
+        )
+        assertEquals(expectedPackage, context.packageName)
+        assertEquals(expectedPackage, binder.getPluginInfo().pluginId)
+        assertEquals(expectedPackage, binder.getPluginInfo().packageName)
+        assertEquals(expectedPermission, service.permission)
+        val packageInfo = context.packageManager.getPackageInfo(
+            context.packageName, PackageManager.GET_PERMISSIONS,
+        )
+        if (BuildConfig.DEBUG) {
+            assertEquals(true, packageInfo.requestedPermissions.contains(expectedPermission))
+            assertFalse(packageInfo.permissions.orEmpty().any { it.name == expectedPermission })
+        } else {
+            assertEquals(true, packageInfo.permissions.orEmpty().any { it.name == expectedPermission })
+        }
     }
 
     @Test
