@@ -3,6 +3,13 @@ plugins {
     id("org.jetbrains.kotlin.android") version "2.0.21"
 }
 
+val baseVersionCode = 590
+val pipeline = System.getenv("CI_PIPELINE_IID")?.let {
+    it.toIntOrNull()?.takeIf { id -> id in 1..9999 }
+        ?: throw GradleException("CI_PIPELINE_IID must be in 1..9999")
+}
+val buildVersionCode = if (pipeline == null) baseVersionCode else baseVersionCode * 10_000 + pipeline
+
 android {
     namespace = "com.weartak.plugin.handler"
     compileSdk = 34
@@ -11,13 +18,8 @@ android {
         applicationId = "com.weartak.plugin.handler"
         minSdk = 30
         targetSdk = 34
-        val baseVersionCode = 590
         val baseVersionName = "5.9.0"
-        val pipeline = System.getenv("CI_PIPELINE_IID")?.let {
-            it.toIntOrNull()?.takeIf { id -> id in 1..9999 }
-                ?: throw GradleException("CI_PIPELINE_IID must be in 1..9999")
-        }
-        versionCode = if (pipeline == null) baseVersionCode else baseVersionCode * 10_000 + pipeline
+        versionCode = buildVersionCode
         versionName = if (pipeline == null) baseVersionName
             else "$baseVersionName-p$pipeline+${System.getenv("CI_COMMIT_SHORT_SHA") ?: "local"}"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -61,6 +63,14 @@ android {
                 test.systemProperty("robolectric.dependency.repo.username", takUser)
                 test.systemProperty("robolectric.dependency.repo.password", takPassword)
             }
+        }
+    }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("debug")) { variant ->
+        variant.outputs.forEach { output ->
+            output.versionCode.set(buildVersionCode + 1)
         }
     }
 }

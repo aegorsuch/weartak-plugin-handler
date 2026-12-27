@@ -37,9 +37,9 @@ class HandlerPluginBinderTest {
         val packageManager = context.packageManager
         val appLabel = packageManager.getApplicationLabel(context.applicationInfo).toString()
         val activity = packageManager.getActivityInfo(ComponentName(context, MainActivity::class.java), 0)
-        assertEquals("Handler$suffix", appLabel)
+        assertEquals("WearTAK Plugin Handler$suffix", appLabel)
         assertEquals("WearTAK Plugin Handler$suffix", activity.loadLabel(packageManager).toString())
-        assertEquals(appLabel, binder.getPluginInfo().displayName)
+        assertEquals("Handler$suffix", binder.getPluginInfo().displayName)
         assertEquals("Handler$suffix", binder.getSettingsSchema().title)
     }
 
@@ -56,12 +56,16 @@ class HandlerPluginBinderTest {
             "com.weartak.plugin.permission.BIND_PLUGIN"
         }
         val service = context.packageManager.getServiceInfo(
-            ComponentName(context, HandlerPluginService::class.java), 0,
+            ComponentName(context, HandlerPluginService::class.java), PackageManager.GET_META_DATA,
         )
         assertEquals(expectedPackage, context.packageName)
         assertEquals(expectedPackage, binder.getPluginInfo().pluginId)
         assertEquals(expectedPackage, binder.getPluginInfo().packageName)
         assertEquals(expectedPermission, service.permission)
+        assertEquals(
+            if (BuildConfig.DEBUG) "Handler Dev" else "Handler",
+            service.metaData.getString("com.weartak.plugin.DISPLAY_NAME"),
+        )
         val packageInfo = context.packageManager.getPackageInfo(
             context.packageName, PackageManager.GET_PERMISSIONS,
         )
